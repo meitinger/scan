@@ -1,0 +1,9 @@
+.totp-digit {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+}
+
+.totp-digit-button {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+}

@@ -1,0 +1,5 @@
+/.htaccess
+/classes/AufBauWerk/Scan/Settings.php
+/js/settings.mjs
+/php.ini
+/private
