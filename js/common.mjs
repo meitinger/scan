@@ -23,8 +23,9 @@ import { fetchTargets } from "./target.mjs";
 
 /**
  * The currently selected `Section`, writable.
+ * @type {WritableSignal<Section>}
  */
-const sectionInternal = signal(/** @type {Section} */ ("document"));
+const sectionInternal = signal("document");
 
 /**
  * `Signal` that indicates the current `Section` or `null` if there is an action pending.

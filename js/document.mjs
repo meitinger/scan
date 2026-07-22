@@ -30,10 +30,9 @@ import { document as strings } from "./strings.mjs";
 
 /**
  * The currently scanned document, writable.
+ * @type {WritableSignal<ScannedDocument?>}
  */
-const scannedDocumentInternal = signal(
-  /** @type {ScannedDocument|null} */ (null),
-);
+const scannedDocumentInternal = signal(null);
 
 /**
  * The currently scanned document.
@@ -146,8 +145,9 @@ export async function sendDocument(document, target, token) {
 
 /**
  * The last created document URL.
+ * @type {string?}
  */
-let scannedDocumentSrc = /** @type {string|null} */ (null);
+let scannedDocumentSrc = null;
 
 /**
  * The UI for `Section` `"document"`.

@@ -32,10 +32,9 @@ import { target } from "./target.mjs";
 
 /**
  * The currently retrieved set of `AccessToken`, writable.
+ * @type {WritableSignal<ReadonlyMap<string, AccessToken>>}
  */
-const accessTokensInternal = signal(
-  /** @type {ReadonlyMap<string, AccessToken>} */ (new Map()),
-);
+const accessTokensInternal = signal(new Map());
 
 /**
  * The currently retrieved set of `AccessToken`.
@@ -44,8 +43,9 @@ export const accessTokens = readonly(accessTokensInternal);
 
 /**
  * The currently entered TOTP.
+ * @type {WritableSignal<ReadonlyArray<Digit>>}
  */
-const totp = signal(/** @type {ReadonlyArray<Digit>} */ ([]));
+const totp = signal([]);
 
 /**
  * The currently selected `Target` together with the matching token.
@@ -85,8 +85,8 @@ export function login(id, totp) {
       return null;
     }
     ensureResponseOk(response);
-    const rawToken =
-      /** @type {DeserializedAccessToken} */ (await response.json());
+    /** @type {DeserializedAccessToken} */ const rawToken = await response
+      .json();
     if (
       typeof rawToken.token !== "string" ||
       typeof rawToken.expires !== "number"
@@ -174,7 +174,7 @@ export function buildAuthUI() {
     $(
       "div",
       { className: "container mt-1" },
-      /** @type {(Digit|"C"|"⌫")[][]} */ ([
+      /** @satisfies {(Digit|"C"|"⌫")[][]} */ ([
         ["7", "8", "9"],
         ["4", "5", "6"],
         ["1", "2", "3"],

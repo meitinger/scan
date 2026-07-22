@@ -23,8 +23,9 @@ import { progress as strings } from "./strings.mjs";
 
 /**
  * The currently running `Progress`, writable.
+ * @type {WritableSignal<Progress?>}
  */
-const progress = signal(/** @type {Progress|null} */ (null));
+const progress = signal(null);
 
 /**
  * `Signal` that indicates whether there is an action.
@@ -73,7 +74,7 @@ export async function performAction(action, callback) {
   let completed = false;
   let aborted = false;
   let askWait = false;
-  let timeout = /** @type {NodeJS.Timeout|undefined} */ (undefined);
+  /** @type {NodeJS.Timeout|undefined} */ let timeout = undefined;
   const update = () => {
     if (completed) {
       throw new Error(strings.alreadyCompleted);

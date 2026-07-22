@@ -23,8 +23,9 @@ export const SIGNAL = Symbol();
 
 /**
  * Set of all writable signals.
+ * @type {Set<WritableSignal<unknown>>}
  */
-const signals = /** @type {Set<WritableSignal<unknown>>} */ (new Set());
+const signals = new Set();
 
 /**
  * Checks whether the given value is a `Signal`.
@@ -52,7 +53,7 @@ export function combine(...states) {
     () => /** @type {T} */ (Object.freeze(states.map((state) => state.value)));
   let isConnected = false;
   let currentValue = getValues();
-  const listeners = /** @type {Set<(value: T) => void>} */ (new Set());
+  /** @type {Set<(value: T) => void>} */ const listeners = new Set();
   const upstreamListeners = states.map(
     (_, index) => (/** @type {unknown} */ value) => {
       if (!isConnected) {
@@ -111,7 +112,7 @@ export function combine(...states) {
 export function compute(state, converter) {
   let isConnected = false;
   let currentValue = converter(state.value);
-  const listeners = /** @type {Set<(value: U) => void>} */ (new Set());
+  /** @type {Set<(value: U) => void>} */ const listeners = new Set();
   const upstreamListener = (/** @type {T} */ value) => {
     const convertedValue = converter(value);
     if (!Object.is(currentValue, convertedValue)) {
@@ -182,14 +183,14 @@ export function resetAll() {
  */
 export function signal(initialValue) {
   let currentValue = initialValue;
-  const listeners = /** @type {Set<(value: T) => void>} */ (new Set());
+  /** @type {Set<(value: T) => void>} */ const listeners = new Set();
   const set = (/** @type {T} */ value) => {
     if (currentValue !== value) {
       currentValue = value;
       listeners.forEach((callback) => callback(value));
     }
   };
-  const signal = /** @type {WritableSignal<T>} */ (Object.freeze({
+  /** @type {WritableSignal<T>} */ const signal = Object.freeze({
     [SIGNAL]: true,
     get value() {
       return currentValue;
@@ -204,7 +205,7 @@ export function signal(initialValue) {
     removeListener(callback) {
       listeners.delete(callback);
     },
-  }));
+  });
   signals.add(signal);
   return signal;
 }

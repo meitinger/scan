@@ -31,10 +31,9 @@ import { LOCALE, target as strings } from "./strings.mjs";
 
 /**
  * The currently selected `Target` or `TargetContainer`, writable.
+ * @type {WritableSignal<Target | TargetContainer | null>}
  */
-const targetOrContainer = signal(
-  /** @type {Target | TargetContainer | null} */ (null),
-);
+const targetOrContainer = signal(null);
 
 /**
  * The currently selected `Target` or `null`.
@@ -59,8 +58,8 @@ const targetContainer = compute(
  * @returns {TargetContainer}
  */
 function buildTargetContainer(deserialized, parent) {
-  const targets = /** @type {Target[]} */ ([]);
-  const containers = /** @type {TargetContainer[]} */ ([]);
+  /** @type {Target[]} */ const targets = [];
+  /** @type {TargetContainer[]} */ const containers = [];
   const obj = Object.freeze({
     parent: parent ?? null,
     isContainer: true,
@@ -99,9 +98,7 @@ export function fetchTargets() {
   return performAction(strings.fetchAction, async (signal) => {
     const response = await fetch(buildApiUrl("targets"), { signal });
     ensureResponseOk(response);
-    const targets = buildTargetContainer(
-      /** @type {DeserializedTargetContainer} */ (await response.json()),
-    );
+    const targets = buildTargetContainer(await response.json());
     targetOrContainer.set(targets);
     return targets;
   });
@@ -153,7 +150,7 @@ export function buildTargetUI() {
             "ol",
             { className: "breadcrumb" },
             compute(targetContainer, (targetContainer) => {
-              const elements = /** @type {HTMLElement[]} */ ([]);
+              /** @type {HTMLElement[]} */ const elements = [];
               for (
                 let container = targetContainer, isFirst = true;
                 container !== null;
