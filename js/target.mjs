@@ -227,7 +227,7 @@ export function buildTargetUI() {
                   type: "button",
                   className:
                     "list-group-item list-group-item-action list-group-item-primary py-1 px-2 d-flex justify-content-between align-items-center",
-                  classes: {
+                  classList: {
                     "active": compute(
                       target,
                       (target) => target === containerTarget,

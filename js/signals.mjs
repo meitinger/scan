@@ -110,7 +110,7 @@ export function combine(...states) {
  */
 export function compute(state, converter) {
   let isConnected = false;
-  let currentValue = /** @type {U} */ (converter(state.value));
+  let currentValue = converter(state.value);
   const listeners = /** @type {Set<(value: U) => void>} */ (new Set());
   const upstreamListener = (/** @type {T} */ value) => {
     const convertedValue = converter(value);

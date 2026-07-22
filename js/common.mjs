@@ -61,7 +61,7 @@ export function $(tagName, options, children) {
     callback(element, signal.value);
   };
   if (options !== undefined) {
-    const { attributes, classes, ...other } = options;
+    const { attributes, classList, ...other } = options;
     for (const [name, value] of Object.entries(attributes ?? {})) {
       if (isSignal(value)) {
         register(value, (element, value) => {
@@ -75,7 +75,7 @@ export function $(tagName, options, children) {
         element.setAttribute(name, value);
       }
     }
-    for (const [name, isSet] of Object.entries(classes ?? {})) {
+    for (const [name, isSet] of Object.entries(classList ?? {})) {
       if (isSignal(isSet)) {
         register(isSet, (element, isSet) => {
           if (isSet) {
@@ -88,14 +88,13 @@ export function $(tagName, options, children) {
         element.classList.add(name);
       }
     }
-    for (
-      const [name, value]
-        of /** @type {Entries<HTMLElementTagNameMap[TTagName]>} */ (Object
-          .entries(other))
-    ) {
+    for (const [name, value] of Object.entries(other)) {
       if (isSignal(value)) {
-        register(value, (element, value) => element[name] = value);
+        register(value, (element, value) =>
+          // @ts-expect-error due to Object.entries
+          element[name] = value);
       } else {
+        // @ts-expect-error due to Object.entries
         element[name] = value;
       }
     }
@@ -141,8 +140,8 @@ export function card(forSection, options, children) {
     }),
     $("div", {
       ...options.body,
-      classes: {
-        ...options.body?.classes,
+      classList: {
+        ...options.body?.classList,
         "card-body": true,
         "overflow-hidden": true,
       },

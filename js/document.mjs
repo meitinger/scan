@@ -169,7 +169,7 @@ export function buildDocumentUI() {
         action: () => scanDocument(),
       },
       body: {
-        classes: {
+        classList: {
           "p-0": hasScannedDocument,
         },
       },

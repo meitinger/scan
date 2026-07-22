@@ -59,13 +59,6 @@ type MethodWithoutEventProperties<T> = {
 
 declare global {
   /**
-   * Helper for `Object.entries` to keep types.
-   */
-  type Entries<T> = {
-    [K in keyof T]: [K, T[K]];
-  }[keyof T][];
-
-  /**
    * Changes each property into a `ValueOrSignal`.
    */
   type MakeReactive<T> = {
@@ -89,7 +82,7 @@ declare global {
       attributes?: Readonly<
         Record<string, string | Signal<string | undefined>>
       >;
-      classes?: Readonly<Record<string, true | Signal<boolean>>>;
+      classList?: Readonly<Record<string, true | Signal<boolean>>>;
     }>;
 
   /**
