@@ -89,13 +89,13 @@ export const progress = Object.freeze({
 });
 
 export const result = Object.freeze({
-  documentSent: "✓ Dokument erfolgreich gesendet.",
+  documentSent: "Dokument wurde erfolgreich gesendet.",
   retrySendDocument: (/** @type {string} */ target) =>
     `Dokument an ${target} erneut senden`,
   sendAdditionalDocument: (/** @type {string} */ target) =>
     `Weiteres Dokument an ${target} senden`,
   sendDocumentCancelled: "Sendevorgang wurde abgebrochen.",
-  sendDocumentFailed: "✘ Dokument konnte nicht gesendet werden.",
+  sendDocumentFailed: "Dokument konnte nicht gesendet werden.",
   sendToDifferentTarget: "Dokument an ein anderes Ziel schicken",
   gotoDocument: "Dokument ansehen",
 });
