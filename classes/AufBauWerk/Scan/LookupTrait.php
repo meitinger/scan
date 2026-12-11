@@ -47,6 +47,6 @@ trait LookupTrait
      */
     public static function fromRequest(): self
     {
-        return self::$instanceById[Request::getString('id')] ?? Response::notFound();
+        return self::$instanceById[Request::getQueryParam('id')] ?? Response::notFound();
     }
 }

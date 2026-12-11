@@ -23,6 +23,7 @@ namespace AufBauWerk\Scan;
 
 /**
  * Represents a TOTP key and provides access tokens.
+ * Access tokens are session-based, not single-use, but have an expiration time.
  */
 class TotpKey
 {

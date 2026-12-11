@@ -102,7 +102,7 @@ class Entra
     }
 
     /**
-     * Returns all known Entra user.
+     * Returns all known Entra users.
      * @return EntraUser[] An `array` of `EntraUser`.
      */
     public static function listUsers(): array
@@ -150,7 +150,8 @@ class Entra
             }
             $url = $nextLink;
         }
-        // prevent caching garbage
+        // NOTE: If no users could be retrieved, don't cache the negative result.
+        //       If some users succeed, rather cache the successful ones than retry every time.
         if (\count($users) === 0 && $lastException !== null) {
             throw new \RuntimeException('list Entra users did not return any valid users');
         }

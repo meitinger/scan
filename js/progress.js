@@ -16,10 +16,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { $ } from "./common.mjs";
-import { PROGRESS_TIMEOUT } from "./settings.mjs";
-import { compute, signal } from "./signals.mjs";
-import { progress as strings } from "./strings.mjs";
+import { $ } from "./common.js";
+import { PROGRESS_TIMEOUT } from "./settings.js";
+import { compute, signal } from "./signals.js";
+import { progress as strings } from "./strings.js";
 
 /**
  * The currently running `Progress`, writable.

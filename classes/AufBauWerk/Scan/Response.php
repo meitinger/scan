@@ -70,10 +70,12 @@ class Response
 
     /**
      * Returns code 405 and exits.
+     * @param string ...$allow All allowed methods.
      * @return never
      */
-    public static function methodNotAllowed(): never
+    public static function methodNotAllowed(string ...$allow): never
     {
+        \header('Allow: ' . \implode(', ', $allow));
         self::code(405);
     }
 

@@ -22,17 +22,28 @@ import {
   card,
   ensureResponseOk,
   gotoSection,
-} from "./common.mjs";
-import { AbortError, performAction } from "./progress.mjs";
-import { OCR_ENDPOINT } from "./settings.mjs";
-import { compute, readonly, signal } from "./signals.mjs";
-import { document as strings } from "./strings.mjs";
+} from "./common.js";
+import { AbortError, performAction } from "./progress.js";
+import { OCR_ENDPOINT } from "./settings.js";
+import { compute, readonly, signal } from "./signals.js";
+import { document as strings } from "./strings.js";
+
+/**
+ * The error that occurred while sending, writable.
+ * @type {WritableSignal<Error?>}
+ */
+const lastSendErrorInternal = signal(null);
 
 /**
  * The currently scanned document, writable.
  * @type {WritableSignal<ScannedDocument?>}
  */
 const scannedDocumentInternal = signal(null);
+
+/**
+ * The error that occurred while sending.
+ */
+export const lastSendError = readonly(lastSendErrorInternal);
 
 /**
  * The currently scanned document.
@@ -116,31 +127,51 @@ export function scanDocument(callback) {
  * @returns {Promise<void>}
  */
 export async function sendDocument(document, target, token) {
-  let file = document.file;
-  if (!document.ocr && target.ocr) {
-    try {
-      file = await ocrFile(document.file);
-    } catch (ex) {
-      if (!confirm(strings.ocrFailedConfirmContinue(ex))) {
-        throw new AbortError(strings.ocrAction);
+  try {
+    let file = document.file;
+    if (!document.ocr && target.ocr) {
+      try {
+        file = await ocrFile(document.file);
+      } catch (ex) {
+        if (
+          !confirm(
+            ex instanceof AbortError
+              ? strings.ocrCancelledConfirmContinue
+              : strings.ocrFailedConfirmContinue(ex),
+          )
+        ) {
+          throw new AbortError(strings.ocrAction);
+        }
       }
     }
-  }
-  await performAction(strings.sendAction, async (signal) => {
-    const response = await fetch(
-      buildApiUrl("send", {
-        id: target.id,
-        filename: file.name,
-        token: token ?? "",
-      }),
-      { method: "POST", body: file, signal },
+    await performAction(strings.sendAction, async (signal) => {
+      const response = await fetch(
+        buildApiUrl("send", {
+          id: target.id,
+          filename: file.name,
+        }),
+        {
+          method: "POST",
+          headers: { "X-TOKEN": token ?? "" },
+          body: file,
+          signal,
+        },
+      );
+      ensureResponseOk(response);
+      const result = await response.json();
+      if (!("success" in result) || result.success !== true) {
+        throw new Error(strings.sendNotConfirmed);
+      }
+    });
+    lastSendErrorInternal.set(null);
+  } catch (error) {
+    lastSendErrorInternal.set(
+      error instanceof Error ? error : new Error(String(error)),
     );
-    ensureResponseOk(response);
-    const result = await response.json();
-    if (!("success" in result) || result.success !== true) {
-      throw new Error(strings.sendNotConfirmed);
-    }
-  });
+    throw error;
+  } finally {
+    gotoSection("result");
+  }
 }
 
 /**

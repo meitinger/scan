@@ -70,12 +70,28 @@ class Target
      */
     public function send(string $attachment, string $filename): void
     {
-
         $mime = new \finfo(\FILEINFO_MIME_TYPE)->buffer($attachment);
         if ($mime === false) {
             $mime = 'application/octet-stream';
         }
-        $filename = \str_replace(['<', '>', ':', '"', '/', '\\', '|', '?', '*', "\n", "\r", "\t", "\v", "\0"], '_', $filename);
+        $contentDisposition = 'Content-Disposition: attachment; filename*=UTF-8\'\'';
+        $maxFileNameLen = \intdiv(998 /* MIME line length */ - \strlen($contentDisposition), 3 /* worst rawurlencode */);
+        if (!\mb_check_encoding($filename, encoding: 'UTF-8') || $maxFileNameLen < \strlen($filename)) {
+            // for invalid or too long file names, still try to salvage the extension
+            $dot = \strrpos($filename, '.');
+            $extension = $dot === false ? '' : \substr($filename, $dot + 1);
+            $extension = \preg_replace('/[^a-zA-Z0-9_-]/', '', $extension);
+            if ($extension === null || $extension === '') {
+                $extension = 'bin';
+            } else {
+                $extension = \substr($extension, 0, 32);
+            }
+            $contentDisposition = 'Content-Disposition: attachment; filename="attachment.' . $extension . '"';
+        } else {
+            // we remove illegal OS characters from the name (heuristic, same length)
+            $filename = \str_replace(['<', '>', ':', '"', '/', '\\', '|', '?', '*', "\n", "\r", "\t", "\v", "\0"], '_', $filename);
+            $contentDisposition .= \rawurlencode($filename);
+        }
         $boundary = '----=_' . \uniqid(more_entropy: true);
         $eol = "\r\n";
         $result = \mail(
@@ -93,8 +109,8 @@ class Target
                 . $eol
                 . \chunk_split(\base64_encode(Settings::MAIL_MESSAGE), separator: $eol)
                 . '--' . $boundary . $eol
-                . 'Content-Type: ' . $mime . '; name="' . $filename . '"' . $eol
-                . 'Content-Disposition: attachment; filename="' . $filename . '"' . $eol
+                . 'Content-Type: ' . $mime . $eol
+                . $contentDisposition . $eol
                 . 'Content-Transfer-Encoding: base64' . $eol
                 . $eol
                 . \chunk_split(\base64_encode($attachment), separator: $eol)

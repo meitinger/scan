@@ -28,7 +28,7 @@ Einfache Web-App zum Scannen und Versenden von Dokumenten über Multifunktionsdr
 
 ## 📜 Clientkonfiguration
 
-Das folgende Code-Snippet kann als Basis für die eigene `./js/settings.mjs` verwendet werden:
+Das folgende Code-Snippet kann als Basis für die eigene `./js/settings.js` verwendet werden:
 
 ```javascript
 export const OCR_ENDPOINT = "https://ocr.example.com/pdf";

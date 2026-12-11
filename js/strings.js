@@ -62,6 +62,8 @@ export const common = Object.freeze({
 export const document = Object.freeze({
   nothingScanned: "Es wurde kein Dokument gescanned.",
   ocrAction: "OCR durchführen",
+  ocrCancelledConfirmContinue:
+    "Die OCR wurde abgebrochen.\nSoll das Dokument ohne OCR gesendet werden?",
   ocrFailedConfirmContinue: (/** @type {unknown} */ reason) =>
     `Die OCR ist fehlgeschlagen:\n\n${
       reasonToString(reason)
@@ -87,8 +89,13 @@ export const progress = Object.freeze({
 });
 
 export const result = Object.freeze({
+  documentSent: "✓ Dokument erfolgreich gesendet.",
+  retrySendDocument: (/** @type {string} */ target) =>
+    `Dokument an ${target} erneut senden`,
   sendAdditionalDocument: (/** @type {string} */ target) =>
     `Weiteres Dokument an ${target} senden`,
+  sendDocumentCancelled: "Sendevorgang wurde abgebrochen.",
+  sendDocumentFailed: "✘ Dokument konnte nicht gesendet werden.",
   sendToDifferentTarget: "Dokument an ein anderes Ziel schicken",
   gotoDocument: "Dokument ansehen",
 });

@@ -16,10 +16,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { AbortError, actionPending } from "./progress.mjs";
-import { combine, compute, isSignal, resetAll, signal } from "./signals.mjs";
-import { common as strings } from "./strings.mjs";
-import { fetchTargets } from "./target.mjs";
+import { AbortError, actionPending } from "./progress.js";
+import { combine, compute, isSignal, resetAll, signal } from "./signals.js";
+import { common as strings } from "./strings.js";
+import { fetchTargets } from "./target.js";
 
 /**
  * The currently selected `Section`, writable.

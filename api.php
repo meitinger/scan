@@ -30,11 +30,11 @@ use AufBauWerk\Scan\TotpKey;
 
 Error::installHandler();
 $root = Settings::buildRoot();
-switch (Request::getString('action')) {
+switch (Request::getQueryParam('action')) {
     case 'login': {
-            Request::ensureMethodIs('GET');
+            Request::ensureMethodIs('QUERY');
             $totpKey = TotpKey::fromRequest();
-            if (!$totpKey->validateTotp(Request::getString('totp'))) {
+            if (!$totpKey->validateTotp(Request::getHeader('X-TOTP'))) {
                 return Response::forbidden();
             }
             return Response::ok($totpKey->generateAccessToken());
@@ -42,10 +42,10 @@ switch (Request::getString('action')) {
     case 'send': {
             Request::ensureMethodIs('POST');
             $target = Target::fromRequest();
-            if ($target->getTotpKey()?->validateAccessToken(Request::getString('token')) === false) {
+            if ($target->getTotpKey()?->validateAccessToken(Request::getHeader('X-TOKEN')) === false) {
                 return Response::forbidden();
             }
-            $target->send(attachment: Request::getInput(), filename: Request::getString('filename'));
+            $target->send(attachment: Request::getInput(), filename: Request::getQueryParam('filename'));
             return Response::ok();
         }
     case 'targets': {

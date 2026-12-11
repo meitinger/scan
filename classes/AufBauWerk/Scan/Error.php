@@ -41,10 +41,16 @@ class Error
         }
     }
 
+    private static function handleException(\Throwable $ex): void
+    {
+        self::logException($ex);
+        @\http_response_code(500);
+    }
+
     public static function installHandler(): void
     {
-        \error_reporting(E_ALL);
-        \set_exception_handler(self::logException(...));
+        \error_reporting(\E_ALL);
+        \set_exception_handler(self::handleException(...));
         \set_error_handler(self::handleError(...));
     }
 
@@ -69,12 +75,15 @@ class Error
                 \E_WARNING => 'E_WARNING',
                 default => "E_LEVEL_{$ex->getSeverity()}",
             }
-            : 'E_EXCEPTION';
-        @\file_put_contents(
-            Settings::ERROR_LOG_FILE,
-            "[{$time}][{$level_str}][{$ex->getFile()}:{$ex->getLine()}] {$ex->getMessage()}\n",
-            flags: \FILE_APPEND
+            : $ex::class;
+        $message = \str_replace(
+            ["\r", "\n"],
+            ['\\r', '\\n'],
+            $ex->getMessage(),
         );
-        @\http_response_code(500);
+        $line = "[$time][$level_str][{$ex->getFile()}:{$ex->getLine()}] {$message}\n";
+        if (@\file_put_contents(Settings::ERROR_LOG_FILE, $line, flags: \FILE_APPEND | \LOCK_EX) === false) {
+            @\error_log($line);
+        }
     }
 }

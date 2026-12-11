@@ -61,8 +61,20 @@ class EntraUser
     private static function writeCache(array $users): void
     {
         $json = \json_encode($users, flags: \JSON_THROW_ON_ERROR);
-        if (\file_put_contents(filename: Settings::ENTRA_USER_CACHE_FILE, data: $json, flags: LOCK_EX) === false) {
-            throw new \RuntimeException('failed to write Entra users cache file');
+        $tmpFileName = \tempnam(\dirname(Settings::ENTRA_USER_CACHE_FILE), \basename(Settings::ENTRA_USER_CACHE_FILE));
+        if ($tmpFileName === false) {
+            throw new \RuntimeException('failed to create new Entra users cache file');
+        }
+        try {
+            if (\file_put_contents(filename: $tmpFileName, data: $json, flags: LOCK_EX) === false) {
+                throw new \RuntimeException('failed to write new Entra users cache file');
+            }
+            if (\rename(from: $tmpFileName, to: Settings::ENTRA_USER_CACHE_FILE) === false) {
+                throw new \RuntimeException('failed to replace old Entra users cache file with new one');
+            }
+        } catch (\Throwable $ex) {
+            @\unlink($tmpFileName);
+            throw $ex;
         }
     }
 
@@ -103,7 +115,7 @@ class EntraUser
 
     /**
      * Creates a new `EntraUser` object.
-     * @param non-empty-string $id The users's unique ID.
+     * @param non-empty-string $id The user's unique ID.
      * @param non-empty-string $displayName The user's display name.
      * @param non-empty-string $mail The user's email address.
      * @param non-empty-string|null $department The user's department or `null` if the user doesn't belong to one.

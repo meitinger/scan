@@ -22,13 +22,13 @@ import {
   card,
   ensureResponseOk,
   gotoSection,
-} from "./common.mjs";
-import { scannedDocument, sendDocument } from "./document.mjs";
-import { performAction } from "./progress.mjs";
-import { TOKEN_LIFETIME_FACTOR } from "./settings.mjs";
-import { combine, compute, readonly, signal } from "./signals.mjs";
-import { auth as strings } from "./strings.mjs";
-import { target } from "./target.mjs";
+} from "./common.js";
+import { scannedDocument, sendDocument } from "./document.js";
+import { performAction } from "./progress.js";
+import { TOKEN_LIFETIME_FACTOR } from "./settings.js";
+import { combine, compute, readonly, signal } from "./signals.js";
+import { auth as strings } from "./strings.js";
+import { target } from "./target.js";
 
 /**
  * The currently retrieved set of `AccessToken`, writable.
@@ -62,14 +62,6 @@ export const targetWithToken = compute(
 );
 
 /**
- * Resets the TOTP input.
- * @returns {void}
- */
-export function resetTotp() {
-  totp.reset();
-}
-
-/**
  * Gets an access token for the given TOTP.
  * @param {string} id
  * @param {string} totp
@@ -78,8 +70,8 @@ export function resetTotp() {
 export function login(id, totp) {
   return performAction(strings.loginAction, async (signal) => {
     const response = await fetch(
-      buildApiUrl("login", { id, totp }),
-      { signal },
+      buildApiUrl("login", { id }),
+      { method: "QUERY", headers: { "X-TOTP": totp }, signal },
     );
     if (response.status === 403) {
       return null;
@@ -138,11 +130,9 @@ export function buildAuthUI() {
             const accessToken = await login(totpId, totp.join(""));
             if (accessToken === null) {
               alert(strings.invalidTotp);
-              resetTotp();
+              promptAuth();
             } else {
-              gotoSection("target");
-              await sendDocument(scannedDocument, target, accessToken.token);
-              gotoSection("result");
+              sendDocument(scannedDocument, target, accessToken.token);
             }
           };
         },
@@ -198,7 +188,7 @@ export function buildAuthUI() {
                     ? col
                     : '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-backspace" viewBox="0 0 16 16"><path d="M5.83 5.146a.5.5 0 0 0 0 .708L7.975 8l-2.147 2.146a.5.5 0 0 0 .707.708l2.147-2.147 2.146 2.147a.5.5 0 0 0 .707-.708L9.39 8l2.146-2.146a.5.5 0 0 0-.707-.708L8.683 7.293 6.536 5.146a.5.5 0 0 0-.707 0z"/><path d="M13.683 1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7.08a2 2 0 0 1-1.519-.698L.241 8.65a1 1 0 0 1 0-1.302L5.084 1.7A2 2 0 0 1 6.603 1zm-7.08 1a1 1 0 0 0-.76.35L1 8l4.844 5.65a1 1 0 0 0 .759.35h7.08a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z"/></svg>',
                   onclick: col === "C"
-                    ? () => resetTotp()
+                    ? () => totp.reset()
                     : col === "⌫"
                     ? () =>
                       totp.set(Object.freeze(totp.value.slice(0, -1)))
@@ -210,4 +200,13 @@ export function buildAuthUI() {
       ),
     ),
   ]);
+}
+
+/**
+ * Resets the TOTP input and shows the authentication dialog.
+ * @returns {void}
+ */
+export function promptAuth() {
+  totp.reset();
+  gotoSection("auth");
 }

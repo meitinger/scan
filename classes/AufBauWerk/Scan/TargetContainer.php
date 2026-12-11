@@ -65,7 +65,7 @@ class TargetContainer
      * Gets or creates a child `TargetContainer`.
      * @param non-empty-string $name The name of the child `TargetContainer`.
      * @param bool $allowCreate Indicates whether the child `TargetContainer` can be created.
-     * @throws \InvalidArgumentException If `$name` is empty, or `$allowCreate` is `false` and no child with the given `$name` exists, or the child is not a `TargetContainer`.
+     * @throws \InvalidArgumentException `$allowCreate` is `false` and no child with the given `$name` exists, or the child is not a `TargetContainer`.
      * @return TargetContainer The existing or created child `TargetContainer`.
      */
     public function getChildContainerByName(string $name, bool $allowCreate = true): self

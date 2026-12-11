@@ -16,18 +16,18 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { accessTokens, resetTotp, targetWithToken } from "./auth.mjs";
+import { accessTokens, promptAuth, targetWithToken } from "./auth.js";
 import {
   $,
   buildApiUrl,
   card,
   ensureResponseOk,
   gotoSection,
-} from "./common.mjs";
-import { scannedDocument, sendDocument } from "./document.mjs";
-import { performAction } from "./progress.mjs";
-import { combine, compute, signal } from "./signals.mjs";
-import { LOCALE, target as strings } from "./strings.mjs";
+} from "./common.js";
+import { scannedDocument, sendDocument } from "./document.js";
+import { performAction } from "./progress.js";
+import { combine, compute, signal } from "./signals.js";
+import { LOCALE, target as strings } from "./strings.js";
 
 /**
  * The currently selected `Target` or `TargetContainer`, writable.
@@ -122,17 +122,14 @@ export function buildTargetUI() {
       action: compute(
         combine(scannedDocument, targetWithToken),
         ([document, { target, token }]) =>
-          document === null || target === null ? null : async () => {
+          document === null || target === null ? null : () => {
             if (target.totp === null) {
-              await sendDocument(document, target);
-              gotoSection("result");
+              sendDocument(document, target);
             } else {
               if (token === null) {
-                resetTotp();
-                gotoSection("auth");
+                promptAuth();
               } else {
-                await sendDocument(document, target, token);
-                gotoSection("result");
+                sendDocument(document, target, token);
               }
             }
           },

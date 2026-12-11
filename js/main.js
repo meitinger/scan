@@ -16,14 +16,14 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { buildAuthUI } from "./auth.mjs";
-import { registerErrorHandlers } from "./common.mjs";
-import { buildDocumentUI } from "./document.mjs";
-import { buildProgressUI } from "./progress.mjs";
-import { buildResultUI } from "./result.mjs";
-import { TITLE } from "./settings.mjs";
-import { LOCALE } from "./strings.mjs";
-import { buildTargetUI, fetchTargets } from "./target.mjs";
+import { buildAuthUI } from "./auth.js";
+import { registerErrorHandlers } from "./common.js";
+import { buildDocumentUI } from "./document.js";
+import { buildProgressUI } from "./progress.js";
+import { buildResultUI } from "./result.js";
+import { TITLE } from "./settings.js";
+import { LOCALE } from "./strings.js";
+import { buildTargetUI, fetchTargets } from "./target.js";
 
 registerErrorHandlers();
 document.documentElement.lang = LOCALE;

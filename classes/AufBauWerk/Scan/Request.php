@@ -24,6 +24,21 @@ namespace AufBauWerk\Scan;
 class Request
 {
     /**
+     * @param array<mixed> $source
+     */
+    private static function getString(array $source, string $name, string $description): string
+    {
+        $value = $source[$name] ?? null;
+        if ($value === null || $value === '') {
+            Response::badRequest("{$description} '{$name}' fehlt");
+        }
+        if (!\is_string($value)) {
+            Response::badRequest("{$description} '{$name}' ist ungültig");
+        }
+        return $value;
+    }
+
+    /**
      * Returns code 405 and exits if a different method was requested.
      * @param string $method
      * @return void
@@ -31,8 +46,18 @@ class Request
     public static function ensureMethodIs(string $method): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== $method) {
-            Response::methodNotAllowed();
+            Response::methodNotAllowed(allow: $method);
         }
+    }
+
+    /**
+     * Gets the value of a required header.
+     * @param string $name The name of the header.
+     * @return string The non-empty value. Returns 400 if the header is missing or invalid.
+     */
+    public static function getHeader(string $name): string
+    {
+        return self::getString($_SERVER, 'HTTP_' . \str_replace('-', '_', $name), 'Header');
     }
 
     /**
@@ -49,6 +74,7 @@ class Request
         if ($input === '') {
             Response::badRequest('Upload ist leer');
         }
+        // NOTE: Upload size should be limited using php.ini.
         return $input;
     }
 
@@ -57,15 +83,8 @@ class Request
      * @param string $name The name of the parameter.
      * @return string The non-empty value. Returns 400 if the parameter is missing or invalid.
      */
-    public static function getString(string $name): string
+    public static function getQueryParam(string $name): string
     {
-        $value = $_GET[$name] ?? null;
-        if ($value === null || $value === '') {
-            Response::badRequest('Parameter "' . $name . '" fehlt');
-        }
-        if (!\is_string($value)) {
-            Response::badRequest('Parameter "' . $name . '" ist ungültig');
-        }
-        return $value;
+        return self::getString($_GET, $name, 'Parameter');
     }
 }
